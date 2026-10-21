@@ -8,7 +8,7 @@ module iso_eep_support
 
   logical, parameter :: verbose = .false.
   logical, parameter :: old_core_mass_names=.false.
-  integer, parameter :: col_width = 32, file_path = 256, file_line=15000
+  integer, parameter :: col_width = 32, file_path = 256, file_line=32768
 
   !for isochrones
   integer, parameter :: age_scale_linear = 0
@@ -59,7 +59,7 @@ module iso_eep_support
   real(dp) :: Tc_scale=1d0
 
   !for columns
-  integer, parameter :: max_col = 300   ! was 180 -PA
+  integer, parameter :: max_col = 600 ! was 300 -DM   ! was 180 -PA
   integer :: ncol
   integer, parameter :: column_int=0
   integer, parameter :: column_dbl=1
@@ -399,7 +399,9 @@ contains
 
     ! if the binfile does not exist, then we read the history files and write new
     ! .bins.  slow.
-    open(newunit=io,file=trim(trim(history_dir) // '/' // t% filename),status='old',action='read')
+    write(*,*) 'reading file: ', trim(trim(history_dir) // '/' // t% filename)
+    open(newunit=io,file=trim(trim(history_dir) // '/' // t% filename),status='old',action='read',iostat=ierr)
+    if (ierr /= 0) stop
     !read first 3 lines of header
     !currently don't use all of this info, but could...
     imass=0
@@ -408,28 +410,30 @@ contains
     iYini=0
     do j=1,3
        read(io,'(a)') line
-       do i=1,11
+       do i=1,14
           ilo =   1 + head*(i-1) + xtra*(i-1)
           ihi = ilo + head-1
           if(j==2)then
-             if(adjustl(adjustr(line(ilo:ihi)))=='version_number') iversion=i
+             !if(adjustl(adjustr(line(ilo:ihi)))=='version_number') iversion=i
              if(adjustl(adjustr(line(ilo:ihi)))=='initial_mass')   imass=i
              if(adjustl(adjustr(line(ilo:ihi)))=='initial_m')   imass=i
-             if(adjustl(adjustr(line(ilo:ihi)))=='initial_Z')      iZini=i
-             if(adjustl(adjustr(line(ilo:ihi)))=='initial_Y')       iYini=i
+             !if(adjustl(adjustr(line(ilo:ihi)))=='initial_Z')      iZini=i
+             !if(adjustl(adjustr(line(ilo:ihi)))=='initial_Y')       iYini=i
           else if(j==3)then
-             if(i==iversion) read(line(ilo:ihi),*) t% MESA_revision_number
+             t% MESA_revision_number = 24081
+             !if(i==iversion) read(line(ilo:ihi),*) t% MESA_revision_number
              if(i==imass) read(line(ilo:ihi),*) t% initial_mass
-             if(i==iZini) read(line(ilo:ihi),*) t% initial_Z
-             if(i==iYini) read(line(ilo:ihi),*) t% initial_Y
+             !if(i==iZini) read(line(ilo:ihi),*) t% initial_Z
+             !if(i==iYini) read(line(ilo:ihi),*) t% initial_Y
           endif
        enddo
     enddo
+    
 
     read(io,*) !blank line
-
+    write(*,*) 'version: ', t% MESA_revision_number, ' initial mass: ', t% initial_mass
 !    if(verbose)
-    write(*,*) trim(t% filename),  t% MESA_revision_number, t% initial_mass,t% initial_Z, t% initial_Y
+    !write(*,*) trim(t% filename),  t% MESA_revision_number, t% initial_mass,t% initial_Z, t% initial_Y
  
     !read first two lines of main section
     read(io,*)
@@ -986,7 +990,7 @@ contains
        col_name='he4_boundary_mass'; i_co_core = locate_column(col_name,ierr)
     else
        col_name='he_core_mass'; i_he_core = locate_column(col_name,ierr)
-       col_name='c_core_mass'; i_co_core = locate_column(col_name,ierr)
+       col_name='co_core_mass'; i_co_core = locate_column(col_name,ierr)
     endif
     if(verbose)then
        write(*,*) ' star_age column = ', i_age

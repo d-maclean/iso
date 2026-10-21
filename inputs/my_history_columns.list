@@ -11,11 +11,12 @@
    
       he_core_mass ! h1 boundary is outermost location where h1 mass fraction is < 1e-4
 
-      c_core_mass ! he4 boundary is outermost location where h1 mass fraction is < 1e-4
-
-      o_core_mass ! c12 boundary is outermost location where h1 mass fraction is < 1e-4
+      !c_core_mass ! he4 boundary is outermost location where h1 mass fraction is < 1e-4
+      co_core_mass
+      !o_core_mass ! c12 boundary is outermost location where h1 mass fraction is < 1e-4
       he_core_radius
-      c_core_radius
+      !c_core_radius
+      co_core_radius
       !o_core_radius
       !envelope_mass ! = star_mass - he_core_mass
 
