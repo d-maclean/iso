@@ -127,3 +127,7 @@
     dynamic_timescale
     kh_timescale
     mdot_timescale
+
+   ! for pulsational pair-instability
+   gamma1_integral
+   gamma1_center
